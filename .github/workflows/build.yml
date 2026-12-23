@@ -1,0 +1,82 @@
+# Builds the app for every pull request and every push to main.
+# On main, a new version number in Info.plist also publishes a release with that version.
+name: Build
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 15
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      is-new: ${{ steps.version.outputs.is-new }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the build number is the number of commits
+          persist-credentials: false
+
+      - name: Read version
+        id: version
+        run: |
+          version=$(plutil -extract CFBundleShortVersionString raw Info.plist)
+          if [[ ! $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error file=Info.plist::Version '$version' must look like 1.2.3"
+            exit 1
+          fi
+          if git rev-parse -q --verify "refs/tags/v$version" > /dev/null; then is_new=false; else is_new=true; fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "is-new=$is_new" >> "$GITHUB_OUTPUT"
+          echo "Version $version, new: $is_new" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Build for Apple silicon and Intel
+        run: ARCHS="arm64 x86_64" ./build.sh
+
+      - name: Check the app
+        run: |
+          codesign --verify --strict Ringtape.app
+          archs=$(lipo -archs Ringtape.app/Contents/MacOS/Ringtape)
+          echo "Architectures: $archs"
+          [[ " $archs " == *" arm64 "* && " $archs " == *" x86_64 "* ]]
+
+      - name: Zip
+        run: ditto -c -k --keepParent Ringtape.app "Ringtape-${{ steps.version.outputs.version }}.zip"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Ringtape
+          path: Ringtape-*.zip
+          if-no-files-found: error
+
+  release:
+    needs: build
+    if: github.event_name == 'push' && needs.build.outputs.is-new == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: Ringtape
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          cat > notes.md <<'NOTES'
+          Download the zip, open it and drag Ringtape to your Applications folder. Needs macOS 14.4 or later, on Apple silicon or Intel.
+
+          Ringtape is not notarized by Apple, so macOS blocks it the first time. See [Install](https://github.com/beamzer/ringtape#install) for how to open it.
+          NOTES
+          gh release create "v$VERSION" "Ringtape-$VERSION.zip" \
+            --target "$GITHUB_SHA" --title "Ringtape $VERSION" --notes-file notes.md --generate-notes
