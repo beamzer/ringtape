@@ -12,7 +12,8 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-26
+    # Builds for both architectures. The Apple silicon runners (macos-26) had no capacity when this was set up.
+    runs-on: macos-26-intel
     timeout-minutes: 15
     outputs:
       version: ${{ steps.version.outputs.version }}
