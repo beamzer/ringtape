@@ -14,13 +14,21 @@ A small Mac app that records whatever your Mac is playing and saves it to a file
 
 ## Install
 
-You need macOS 14.4 or later and Apple's Command Line Tools (`xcode-select --install`). Xcode is not needed.
+You need macOS 14.4 or later, on Apple silicon or Intel.
+
+1. Download the zip from the [latest release](https://github.com/beamzer/ringtape/releases/latest) and open it.
+2. Drag `Ringtape.app` to your Applications folder and open it.
+3. macOS blocks the app the first time, because it is not notarized by Apple. Go to System Settings > Privacy & Security, scroll down and click **Open Anyway**.
+
+### Build it yourself
+
+You need Apple's Command Line Tools (`xcode-select --install`). Xcode is not needed.
 
 ```bash
 ./build.sh
 ```
 
-This creates `Ringtape.app`. Drag it to your Applications folder.
+This creates `Ringtape.app` in the project folder.
 
 ## Use
 
@@ -37,7 +45,7 @@ Ringtape follows the language of your Mac. Use **en** or **nl** at the top of th
 - Everything your Mac plays is recorded, including notification sounds.
 - Copy-protected films and series may come out silent.
 - If you only record silence, check System Settings > Privacy & Security > Screen & System Audio Recording.
-- The app is signed locally, without an Apple developer account. After each build, macOS may ask for permission again.
+- The app is not signed with an Apple developer account. After each update, macOS may ask for permission again.
 - A WAV recording stops at about 4 GB, which is roughly 6 hours at 48 kHz.
 
 ## How it works
@@ -54,6 +62,18 @@ Ringtape uses a Core Audio process tap, available since macOS 14.4. If you switc
 
 To add a text, write `L("English text")` in the code and add the Dutch version to `Resources/nl.lproj/Localizable.strings`.
 
+## Versions
+
+You find the version under Ringtape > About Ringtape. The app does not check for updates.
+
+To publish a new version, raise `CFBundleShortVersionString` in `Info.plist` and merge that to `main`. GitHub then builds the app and publishes the release. Without a new number, GitHub only checks that the app builds.
+
+| Change | Example |
+| --- | --- |
+| Fixes only | 1.0.0 → 1.0.1 |
+| New features | 1.0.0 → 1.1.0 |
+| Something works differently than before | 1.0.0 → 2.0.0 |
+
 ## License
 
 [MIT](LICENSE)
@@ -64,7 +84,9 @@ To add a text, write `L("English text")` in the code and add the Dutch version t
 
 Ringtape is een kleine Mac-app die opneemt wat je Mac afspeelt en dat als bestand bewaart.
 
-**Installeren.** Je hebt macOS 14.4 of nieuwer nodig, en de Command Line Tools van Apple (`xcode-select --install`). Voer `./build.sh` uit en sleep `Ringtape.app` naar je map Programma's.
+**Installeren.** Je hebt macOS 14.4 of nieuwer nodig. Download de zip van de [nieuwste release](https://github.com/beamzer/ringtape/releases/latest), open hem en sleep `Ringtape.app` naar je map Programma's. De eerste keer houdt macOS de app tegen, omdat hij niet door Apple is gecontroleerd. Klik dan in Systeeminstellingen > Privacy en beveiliging op **Open toch**.
+
+**Versie.** Die vind je in het menu Ringtape > Over Ringtape. De app zoekt niet zelf naar updates.
 
 **Gebruiken.** Druk op de oranje toets of ⌘R om op te nemen, en nog een keer om te stoppen. De eerste keer vraagt macOS of Ringtape systeemgeluid mag opnemen. Opnames komen in `Muziek/Ringtape`, tenzij je een andere map kiest.
 
