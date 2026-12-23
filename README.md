@@ -54,6 +54,10 @@ Ringtape uses a Core Audio process tap, available since macOS 14.4. If you switc
 
 To add a text, write `L("English text")` in the code and add the Dutch version to `Resources/nl.lproj/Localizable.strings`.
 
+## License
+
+[MIT](LICENSE)
+
 ---
 
 ## Nederlands
@@ -67,3 +71,5 @@ Ringtape is een kleine Mac-app die opneemt wat je Mac afspeelt en dat als bestan
 **Taal.** Ringtape volgt de taal van je Mac. Met **en** en **nl** bovenin het venster wissel je. De menubalk volgt als je de app opnieuw opent.
 
 **Alleen stilte?** Kijk in Systeeminstellingen > Privacy en beveiliging of Ringtape systeemgeluid mag opnemen.
+
+**Licentie.** [MIT](LICENSE): je mag de code gebruiken en aanpassen, zolang de licentietekst erbij blijft.
